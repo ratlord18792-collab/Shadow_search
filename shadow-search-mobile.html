@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, minimal-ui">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Shadow Search">
+    <meta name="theme-color" content="#0D0221">
+    <meta name="description" content="Shadow Search - Complete Web Browser Suite">
+    
+    <title>🕶️ Shadow Search</title>
+    
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%239D4EDD'/><stop offset='100%' style='stop-color:%233C096C'/></linearGradient></defs><rect fill='url(%23g)' width='180' height='180'/><text x='90' y='135' font-size='120' text-anchor='middle' fill='white' font-family='Arial'>🕶️</text></svg>">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' style='stop-color:%239D4EDD'/><stop offset='100%' style='stop-color:%233C096C'/></linearGradient></defs><rect fill='url(%23g)' width='180' height='180'/><text x='90' y='135' font-size='120' text-anchor='middle' fill='white' font-family='Arial'>🕶️</text></svg>">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        :root {
+            --purple-light: #C77DFF;
+            --purple-main: #9D4EDD;
+            --purple-dark: #5A189A;
+            --purple-darker: #3C096C;
+            --bg-dark: #0D0221;
+            --bg-darker: #1A1A2E;
+            --text-light: #E0AAFF;
+            --text-white: #FFFFFF;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            position: fixed;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+            color: var(--text-white);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', sans-serif;
+            background-attachment: fixed;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(157, 78, 221, 0.6);
+            border-radius: 3px;
+        }
+
+        .app-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+            position: relative;
+            padding-top: max(0px, env(safe-area-inset-top));
+            padding-bottom: max(0px, env(safe-area-inset-bottom));
+            padding-left: max(0px, env(safe-area-inset-left));
+            padding-right: max(0px, env(safe-area-inset-right));
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--purple-darker) 0%, var(--purple-main) 50%, var(--purple-dark) 100%);
+            padding: 16px 20px 12px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(157, 78, 221, 0.35);
+            flex-shrink: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 0.75rem;
+            opacity: 0.85;
+            margin-top: 2px;
+            letter-spacing: 0.5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Navigation */
+        .nav {
+            background: rgba(26, 26, 46, 0.98);
+            backdrop-filter: blur(12px);
+            padding: 8px 8px;
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scroll-behavior: smooth;
+            border-bottom: 1px solid rgba(157, 78, 221, 0.25);
+            flex-shrink: 0;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-btn {
+            padding: 8px 13px;
+            border: none;
+            border-radius: 5px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.7rem;
+            white-space: nowrap;
+            color: white;
+            transition: all 0.25s ease;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.5s, height 0.5s;
+        }
+
+        .nav-btn:active::before {
+            width: 100%;
+            height: 100%;
+        }
+
+        .nav-btn-browser { background: linear-gradient(135deg, #6366F1, #818CF8); }
+        .nav-btn-games { background: linear-gradient(135deg, #EF4444, #F87171); }
+        .nav-btn-chat { background: linear-gradient(135deg, #06B6D4, #22D3EE); }
+        .nav-btn-videos { background: linear-gradient(135deg, #A855F7, #D8B4FE); }
+        .nav-btn-images { background: linear-gradient(135deg, #F97316, #FDBA74); }
+        .nav-btn-ai { background: linear-gradient(135deg, #3B82F6, #60A5FA); }
+        .nav-btn-builder { background: linear-gradient(135deg, #10B981, #34D399); }
+
+        .nav-btn:active {
+            transform: scale(0.92);
+        }
+
+        /* Content Area */
+        .content-wrapper {
+            flex: 1;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overflow-x: hidden;
+        }
+
+        .content {
+            padding: 16px;
+            padding-bottom: 20px;
+        }
+
+        .section {
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Section Headers */
+        .section h2 {
+            font-size: 1.3rem;
+            margin: 0 0 16px 0;
+            background: linear-gradient(135deg, var(--purple-light) 0%, var(--text-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, rgba(90, 25, 154, 0.35) 0%, rgba(157, 78, 221, 0.15) 100%);
+            border: 1px solid rgba(157, 78, 221, 0.45);
+            border-radius: 12px;
+            padding: 16px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.2) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        .feature-card:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.4) 0%, rgba(199, 125, 255, 0.2) 100%);
+            border-color: var(--purple-light);
+            box-shadow: 0 8px 20px rgba(157, 78, 221, 0.3);
+        }
+
+        .feature-card:active::before {
+            opacity: 1;
+        }
+
+        .feature-emoji {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            display: block;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .feature-card h3 {
+            font-size: 0.85rem;
+            color: var(--purple-light);
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        .feature-card p {
+            font-size: 0.7rem;
+            color: var(--text-light);
+            line-height: 1.3;
+        }
+
+        /* Games Grid */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .game-card {
+            background: linear-gradient(135deg, rgba(90, 25, 154, 0.3) 0%, rgba(157, 78, 221, 0.1) 100%);
+            border: 1px solid rgba(157, 78, 221, 0.4);
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .game-card:active {
+            transform: scale(0.92);
+            box-shadow: 0 8px 16px rgba(157, 78, 221, 0.3);
+        }
+
+        .game-thumbnail {
+            width: 100%;
+            height: 90px;
+            background: linear-gradient(135deg, var(--purple-main), var(--purple-dark));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-thumbnail::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1), transparent);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        .game-info {
+            padding: 10px;
+        }
+
+        .game-info h4 {
+            font-size: 0.8rem;
+            color: var(--purple-light);
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        .game-info p {
+            font-size: 0.65rem;
+            color: var(--text-light);
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 16px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.25s ease;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 8px;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.4s, height 0.4s;
+        }
+
+        .btn:active::before {
+            width: 200px;
+            height: 200px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--purple-main), var(--purple-light));
+        }
+
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 6px 16px rgba(157, 78, 221, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10B981, #34D399);
+        }
+
+        .btn-success:active {
+            transform: scale(0.95);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            border-bottom: 2px solid rgba(157, 78, 221, 0.25);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            padding: 10px 14px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-light);
+            font-size: 0.8rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            border-bottom-color: var(--purple-light);
+            color: var(--purple-light);
+        }
+
+        .tab-btn:active {
+            opacity: 0.7;
+        }
+
+        /* Chat */
+        .chat-box {
+            background: rgba(13, 2, 33, 0.6);
+            border: 1px solid rgba(157, 78, 221, 0.3);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 16px;
+            max-height: 200px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .chat-message {
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+
+        .chat-message.received {
+            background: rgba(157, 78, 221, 0.2);
+            border-left: 3px solid var(--purple-main);
+        }
+
+        .chat-message.sent {
+            background: linear-gradient(135deg, rgba(157, 78, 221, 0.4), rgba(199, 125, 255, 0.2));
+            border-left: 3px solid var(--purple-light);
+            margin-left: 15px;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid rgba(157, 78, 221, 0.4);
+            border-radius: 6px;
+            background: rgba(13, 2, 33, 0.8);
+            color: var(--text-white);
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--purple-light);
+            background: rgba(157, 78, 221, 0.1);
+            box-shadow: 0 0 12px rgba(157, 78, 221, 0.2);
+        }
+
+        /* Stats/Leaderboard */
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(157, 78, 221, 0.12);
+            border: 1px solid rgba(157, 78, 221, 0.25);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            border-left: 4px solid var(--purple-main);
+        }
+
+        .stat-value {
+            color: var(--purple-light);
+            font-weight: 600;
+        }
+
+        /* Footer */
+        .footer {
+            background: linear-gradient(135deg, var(--purple-darker), var(--purple-dark));
+            color: var(--text-white);
+            text-align: center;
+            padding: 16px;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(157, 78, 221, 0.25);
+            flex-shrink: 0;
+            letter-spacing: 0.3px;
+        }
+
+        .footer p {
+            margin: 3px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 360px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .section h2 {
+                font-size: 1.1rem;
+            }
+
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+
+            .nav-btn {
+                font-size: 0.65rem;
+                padding: 6px 10px;
+            }
+        }
+
+        /* Utilities */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 { margin-top: 8px; }
+        .mt-2 { margin-top: 16px; }
+        .mb-1 { margin-bottom: 8px; }
+        .mb-2 { margin-bottom: 16px; }
+
+        /* Pull to refresh support */
+        .content-wrapper {
+            overscroll-behavior-y: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Header -->
+        <div class="header">
+            <h1>🕶️ Shadow Search</h1>
+            <p>Complete Web Suite</p>
+        </div>
+
+        <!-- Navigation -->
+        <div class="nav">
+            <button class="nav-btn nav-btn-browser" onclick="showSection('home')">🌐 Browser</button>
+            <button class="nav-btn nav-btn-games" onclick="showSection('games')">🎮 Games</button>
+            <button class="nav-btn nav-btn-chat" onclick="showSection('chat')">💬 Chat</button>
+            <button class="nav-btn nav-btn-videos" onclick="showSection('videos')">🎥 Videos</button>
+            <button class="nav-btn nav-btn-images" onclick="showSection('images')">🖼️ Images</button>
+            <button class="nav-btn nav-btn-ai" onclick="showSection('ai')">🤖 AI</button>
+            <button class="nav-btn nav-btn-builder" onclick="showSection('builder')">🌐 Builder</button>
+        </div>
+
+        <!-- Content -->
+        <div class="content-wrapper">
+            <div class="content">
+                <!-- Home Section -->
+                <div id="home" class="section active">
+                    <h2>Welcome 🎉</h2>
+                    
+                    <div class="features-grid">
+                        <div class="feature-card" onclick="showSection('home')">
+                            <div class="feature-emoji">🌐</div>
+                            <h3>Browser</h3>
+                            <p>Multi-tab browsing</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('games')">
+                            <div class="feature-emoji">🎮</div>
+                            <h3>Games</h3>
+                            <p>10+ games</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('chat')">
+                            <div class="feature-emoji">💬</div>
+                            <h3>Chat</h3>
+                            <p>Messaging</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('videos')">
+                            <div class="feature-emoji">🎥</div>
+                            <h3>Videos</h3>
+                            <p>Share & Like</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('images')">
+                            <div class="feature-emoji">🖼️</div>
+                            <h3>Images</h3>
+                            <p>AI Tools</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('ai')">
+                            <div class="feature-emoji">🤖</div>
+                            <h3>AI</h3>
+                            <p>ChatGPT +</p>
+                        </div>
+                        <div class="feature-card" onclick="showSection('builder')">
+                            <div class="feature-emoji">🌐</div>
+                            <h3>Builder</h3>
+                            <p>Sites</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Games Section -->
+                <div id="games" class="section">
+                    <h2>🎮 Play Games</h2>
+                    
+                    <div class="games-grid">
+                        <div class="game-card" onclick="playGame('Flappy Bird')">
+                            <div class="game-thumbnail">🐦</div>
+                            <div class="game-info">
+                                <h4>Flappy Bird</h4>
+                                <p>1.2K plays</p>
+                            </div>
+                        </div>
+                        <div class="game-card" onclick="playGame('2048')">
+                            <div class="game-thumbnail">🔢</div>
+                            <div class="game-info">
+                                <h4>2048</h4>
+                                <p>890 plays</p>
+                            </div>
+                        </div>
+                        <div class="game-card" onclick="playGame('Snake')">
+                            <div class="game-thumbnail">🐍</div>
+                            <div class="game-info">
+                                <h4>Snake</h4>
+                                <p>756 plays</p>
+                            </div>
+                        </div>
+                        <div class="game-card" onclick="playGame('Pacman')">
+                            <div class="game-thumbnail">👾</div>
+                            <div class="game-info">
+                                <h4>Pacman</h4>
+                                <p>654 plays</p>
+                            </div>
+                        </div>
+                        <div class="game-card" onclick="playGame('Dino Run')">
+                            <div class="game-thumbnail">🦕</div>
+                            <div class="game-info">
+                                <h4>Dino Run</h4>
+                                <p>523 plays</p>
+                            </div>
+                        </div>
+                        <div class="game-card" onclick="playGame('Tetris')">
+                            <div class="game-thumbnail">🧱</div>
+                            <div class="game-info">
+                                <h4>Tetris</h4>
+                                <p>445 plays</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h2 style="margin-top: 20px;">🏆 Top Scores</h2>
+                    <div class="stat-item">
+                        <span>🥇 Player1 - Flappy Bird</span>
+                        <span class="stat-value">1,250</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🥈 Player2 - 2048</span>
+                        <span class="stat-value">1,150</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🥉 Player3 - Snake</span>
+                        <span class="stat-value">950</span>
+                    </div>
+                </div>
+
+                <!-- Chat Section -->
+                <div id="chat" class="section">
+                    <h2>💬 Chat</h2>
+                    
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchTab(event, 'dms-tab')">DMs</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'group-tab')">Group</button>
+                        <button class="tab-btn" onclick="switchTab(event, 'friends-tab')">Friends</button>
+                    </div>
+
+                    <!-- DMs Tab -->
+                    <div id="dms-tab" class="tab-content">
+                        <div class="chat-box">
+                            <div class="chat-message received">
+                                <strong>Alice:</strong> Hey! 😊
+                            </div>
+                            <div class="chat-message sent">
+                                <strong>You:</strong> Hi! Using Shadow Search 🕶️
+                            </div>
+                            <div class="chat-message received">
+                                <strong>Alice:</strong> Cool! Want to play games?
+                            </div>
+                        </div>
+                        <input type="text" class="chat-input" placeholder="Message...">
+                        <button class="btn btn-primary">Send 📤</button>
+                    </div>
+
+                    <!-- Group Tab -->
+                    <div id="group-tab" class="tab-content" style="display: none;">
+                        <div class="chat-box">
+                            <div class="chat-message received">
+                                <strong>User1:</strong> Welcome to #general! 👋
+                            </div>
+                            <div class="chat-message received">
+                                <strong>User2:</strong> Shadow Search is awesome! 🕶️
+                            </div>
+                        </div>
+                        <input type="text" class="chat-input" placeholder="Say something...">
+                        <button class="btn btn-primary">Send 📤</button>
+                    </div>
+
+                    <!-- Friends Tab -->
+                    <div id="friends-tab" class="tab-content" style="display: none;">
+                        <div class="stat-item">
+                            <span>👩 Alice</span>
+                            <span style="color: #86EFAC;">🟢 Online</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>👨 Bob</span>
+                            <span style="color: #9CA3AF;">⚪ Offline</span>
+                        </div>
+                        <div class="stat-item">
+                            <span>👨 Charlie</span>
+                            <span style="color: #86EFAC;">🟢 Online</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Videos Section -->
+                <div id="videos" class="section">
+                    <h2>🎥 Videos</h2>
+                    
+                    <button class="btn btn-success" onclick="alert('📹 Upload Video Feature')">Upload Video 📹</button>
+
+                    <h2 style="margin-top: 20px;">Featured</h2>
+                    <div class="games-grid" style="gap: 10px;">
+                        <div style="background: rgba(157, 78, 221, 0.2); border-radius: 10px; overflow: hidden; border: 1px solid rgba(157, 78, 221, 0.3);">
+                            <div style="height: 90px; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 2rem;">🎬</div>
+                            <div style="padding: 10px;">
+                                <p style="font-size: 0.8rem; color: var(--purple-light); font-weight: 600;">Gaming</p>
+                                <p style="font-size: 0.7rem; color: var(--text-light);">1.2K views</p>
+                                <p style="font-size: 0.75rem; margin-top: 5px;">👍 245 👎 12</p>
+                            </div>
+                        </div>
+                        <div style="background: rgba(157, 78, 221, 0.2); border-radius: 10px; overflow: hidden; border: 1px solid rgba(157, 78, 221, 0.3);">
+                            <div style="height: 90px; background: linear-gradient(135deg, #f093fb, #f5576c); display: flex; align-items: center; justify-content: center; font-size: 2rem;">🎮</div>
+                            <div style="padding: 10px;">
+                                <p style="font-size: 0.8rem; color: var(--purple-light); font-weight: 600;">Tetris</p>
+                                <p style="font-size: 0.7rem; color: var(--text-light);">892 views</p>
+                                <p style="font-size: 0.75rem; margin-top: 5px;">👍 156 👎 8</p>
+                            </div>
+                        </div>
+                        <div style="background: rgba(157, 78, 221, 0.2); border-radius: 10px; overflow: hidden; border: 1px solid rgba(157, 78, 221, 0.3);">
+                            <div style="height: 90px; background: linear-gradient(135deg, #4facfe, #00f2fe); display: flex; align-items: center; justify-content: center; font-size: 2rem;">🏀</div>
+                            <div style="padding: 10px;">
+                                <p style="font-size: 0.8rem; color: var(--purple-light); font-weight: 600;">Basketball</p>
+                                <p style="font-size: 0.7rem; color: var(--text-light);">654 views</p>
+                                <p style="font-size: 0.75rem; margin-top: 5px;">👍 189 👎 5</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Images Section -->
+                <div id="images" class="section">
+                    <h2>🖼️ Images</h2>
+                    
+                    <button class="btn btn-primary" onclick="alert('📸 Image Analysis - Powered by AI')">📸 Analyze</button>
+                    <button class="btn btn-success" onclick="alert('🎨 Generate Image - DALL-E Integration')">🎨 Generate</button>
+                </div>
+
+                <!-- AI Section -->
+                <div id="ai" class="section">
+                    <h2>🤖 AI Services</h2>
+                    
+                    <div class="chat-box">
+                        <div class="chat-message received">
+                            <strong>AI:</strong> Hello! How can I help you today?
+                        </div>
+                        <div class="chat-message sent">
+                            <strong>You:</strong> Help with coding
+                        </div>
+                    </div>
+                    <input type="text" class="chat-input" placeholder="Ask anything...">
+                    <button class="btn btn-primary">Send 📤</button>
+
+                    <h2 style="margin-top: 20px;">Available Models</h2>
+                    <div class="stat-item">
+                        <span>🟠 OpenAI GPT-4</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🔷 Claude 3</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🟦 Google Gemini</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>🖥️ Local LLM</span>
+                    </div>
+                </div>
+
+                <!-- Builder Section -->
+                <div id="builder" class="section">
+                    <h2>🌐 Website Builder</h2>
+                    
+                    <button class="btn btn-primary" onclick="alert('📄 Blank Template')">📄 Blank</button>
+                    <button class="btn btn-primary" onclick="alert('👤 Portfolio Template')">👤 Portfolio</button>
+                    <button class="btn btn-primary" onclick="alert('📝 Blog Template')">📝 Blog</button>
+                    <button class="btn btn-primary" onclick="alert('🚀 Landing Page Template')">🚀 Landing</button>
+                    <button class="btn btn-success" onclick="alert('📥 Export as HTML')">📥 Export</button>
+                    <button class="btn btn-success" onclick="alert('🖥️ Self-Host')">🖥️ Host</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>🕶️ Shadow Search v1.0</p>
+            <p>Complete Web Suite</p>
+        </div>
+    </div>
+
+    <script>
+        // Show/Hide Sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Scroll to top
+            document.querySelector('.content-wrapper').scrollTop = 0;
+        }
+
+        // Switch Tabs
+        function switchTab(event, tabId) {
+            event.preventDefault();
+            event.stopPropagation();
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.style.display = 'none');
+            
+            event.target.classList.add('active');
+            document.getElementById(tabId).style.display = 'block';
+        }
+
+        // Play Game
+        function playGame(gameName) {
+            alert(`🎮 Now playing: ${gameName}\n\nEnjoy the game!`);
+        }
+
+        // Prevent zooming on double tap
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', function(event) {
+            let now = new Date().getTime();
+            if (now - lastTouchEnd <= 300) {
+                event.preventDefault();
+            }
+            lastTouchEnd = now;
+        }, false);
+
+        // Prevent default pinch zoom
+        document.addEventListener('gesturestart', function(e) {
+            e.preventDefault();
+        });
+
+        document.addEventListener('wheel', function(e) {
+            if (e.ctrlKey || e.metaKey) {
+                e.preventDefault();
+            }
+        }, { passive: false });
+
+        // Initialize
+        showSection('home');
+
+        // PWA Support
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('data:application/javascript,self.addEventListener("install",e=>self.skipWaiting());self.addEventListener("activate",e=>e.waitUntil(clients.claim()));').catch(() => {});
+        }
+
+        // Haptic feedback on buttons (iOS)
+        document.querySelectorAll('.btn, .nav-btn, .feature-card, .game-card').forEach(el => {
+            el.addEventListener('touchstart', function() {
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
